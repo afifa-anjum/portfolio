@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Portfolio</title>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--text:#1d2433;--muted:#5d6678;--accent:#c2410c;--border:#ddd8cc}
+:root[data-theme=dark]{--bg:#14171f;--card:#1d222d;--text:#eceff5;--muted:#9aa4b8;--accent:#fb923c;--border:#303747}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+nav{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border)}
+nav ul{display:flex;gap:14px;list-style:none;margin:0;padding:0;flex-wrap:wrap}nav a{color:var(--text);text-decoration:none}
+section{max-width:800px;margin:auto;padding:34px 16px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:1rem;cursor:pointer}
+input,textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.hidden{display:none}.muted{color:var(--muted)}.msg{min-height:1.2em}
+</style></head><body>
+<nav><strong>S. Afifa Anjum</strong>
+<ul><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="#projects">Projects</a></li><li><a href="#contact">Contact</a></li><li><a href="#admin">Admin</a></li></ul>
+<button id="theme">Dark</button></nav>
+<section id="about"><h1>Hi, I'm S. Afifa Anjum</h1><p class="muted">Aspiring full-stack developer. I build small, clear web apps with HTML, CSS, JavaScript and React.</p></section>
+<section id="skills"><h2>Skills</h2><div class="card">HTML · CSS · JavaScript · React · Git and GitHub</div></section>
+<section id="projects"><h2>Projects</h2>
+<div class="card"><strong>Event Registration Portal</strong><p class="muted">Event browsing and registration with admin dashboard and Google Sheets.</p></div>
+<div class="card"><strong>Contact Cards (React)</strong><p class="muted">Single page app with reusable components.</p></div></section>
+<section id="contact"><h2>Contact me</h2>
+<form id="cf"><label>Name<input id="n" required></label><label>Email<input id="e" type="email" required></label>
+<label>Message<textarea id="m" rows="4" required></textarea></label><button>Send message</button><p class="msg" id="status"></p></form></section>
+<section id="admin"><h2>Admin</h2>
+<div id="login"><form id="lf"><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button>Log in</button><p class="msg" id="le"></p></form></div>
+<div id="resp" class="hidden"><button id="out">Log out</button><div id="list"></div></div></section>
+<script>
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycby2WpaEycEUoDhRThXFbt0t5Crx6zfIH-5cSVZTWI9dpR0d4-uxNvAhC236c8ig7Sb5/exec"; // paste your Apps Script web app URL here
+const $=i=>document.getElementById(i);
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function theme(t){document.documentElement.dataset.theme=t;$("theme").textContent=t=="dark"?"Light":"Dark";ls.s("theme",t)}
+theme(ls.g("theme")||"light");$("theme").onclick=()=>theme(document.documentElement.dataset.theme=="dark"?"light":"dark");
+$("cf").onsubmit=async e=>{e.preventDefault();
+const d={name:$("n").value.trim(),email:$("e").value.trim(),message:$("m").value.trim(),timestamp:new Date().toLocaleString("en-IN")};
+try{if(SCRIPT_URL){const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});if(!(await r.json()).ok)throw 0}
+else{const a=JSON.parse(ls.g("messages")||"[]");a.push(d);ls.s("messages",JSON.stringify(a))}
+$("status").textContent="Thanks, your message was sent.";$("cf").reset()}catch(x){$("status").textContent="Could not send. Try again."}};
+$("lf").onsubmit=async e=>{e.preventDefault();
+if($("u").value!=="admin"||$("p").value!=="admin123"){$("le").textContent="Wrong username or password.";return}
+$("login").classList.add("hidden");$("resp").classList.remove("hidden");$("list").textContent="Loading...";
+let rows=[];try{rows=SCRIPT_URL?(await(await fetch(SCRIPT_URL)).json()).rows:JSON.parse(ls.g("messages")||"[]")}catch(x){}
+$("list").innerHTML=rows.length?rows.slice().reverse().map(r=>`<div class="card"><strong>${esc(r.name)}</strong> (${esc(r.email)})<p>${esc(r.message)}</p><small class="muted">${esc(r.timestamp)}</small></div>`).join(""):"<p>No responses yet.</p>"};
+$("out").onclick=()=>{$("resp").classList.add("hidden");$("login").classList.remove("hidden");$("lf").reset()};
+</script></body></html>
